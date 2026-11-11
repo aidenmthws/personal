@@ -384,6 +384,46 @@ html:not([data-ride]):has(#ride) {
   }
 }
 
+/* The kingfisher sits out most of a long loop, then drops to the water, is
+   under for a moment, and flies back to its post. */
+@keyframes dive {
+  0%,
+  84%,
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  88% {
+    opacity: 1;
+    transform: translate3d(-58px, 44px, 0);
+  }
+  89%,
+  92% {
+    opacity: 0;
+    transform: translate3d(-58px, 44px, 0);
+  }
+  93% {
+    opacity: 1;
+    transform: translate3d(-58px, 40px, 0);
+  }
+}
+
+@keyframes dive-ring {
+  0%,
+  88% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  90% {
+    opacity: 0.8;
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
 /* A float that sits still, then dips twice when something nibbles. */
 @keyframes nibble {
   0%,
@@ -464,6 +504,16 @@ html:not([data-ride]):has(#ride) {
 
   [data-ride] .bobber {
     animation: nibble 6s ease-in-out infinite;
+  }
+
+  [data-ride] .dive {
+    animation: dive 28s ease-in-out infinite;
+  }
+
+  [data-ride] .dive-ring {
+    animation: dive-ring 28s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
   }
 
   [data-ride] .splash {

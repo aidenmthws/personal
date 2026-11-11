@@ -345,7 +345,7 @@ export const landingStage: Record<LandingId, LandingStage> = {
   boatman: { side: "right", boatVw: 42, focus: 0.24 },
   source: { side: "left", boatVw: 58, focus: 0.74 },
   canal: { side: "right", boatVw: 40, focus: 0.26 },
-  water: { side: "left", boatVw: 52, focus: 0.8 },
+  water: { side: "left", boatVw: 52, focus: 0.62 },
   lake: { side: "right", boatVw: 42, focus: 0.22 },
   channels: { side: "left", boatVw: 53, focus: 0.7 },
   market: { side: "right", boatVw: 34, focus: 0.3, card: "wide" },
