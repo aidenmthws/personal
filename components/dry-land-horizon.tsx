@@ -4,8 +4,7 @@ import { AmbientToggle } from "@/components/ride/ambient-toggle";
 import { Egret, Figure } from "@/components/scenes/kit-life";
 
 /* Morning on the water, drawn on the Mist page itself so the land sits on the
-   page instead of on a sky. Built from the Ride's scene kit, and static: Dry
-   Land carries no motion. */
+   page instead of on a sky. Built from the Ride's scene kit. */
 const tint: Tint = {
   far: "#d9c9a0",
   bank: "#6f9450",

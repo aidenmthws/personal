@@ -75,7 +75,8 @@ export function LandingDetails({ landing }: { landing: LandingContent }) {
           ))}
         </ul>
       ) : (
-        <p>{landing.summary}</p>
+        /* Lists speak for themselves, as on the Ride. */
+        !landing.projects && !landing.skillGroups && <p>{landing.summary}</p>
       )}
 
       {landing.coursework && (
