@@ -116,13 +116,12 @@ export default function RidePage() {
                         <>
                           <LandingCardBody landing={landing} />
                           {next && (
-                            <a
-                              href={`#${next.id}`}
-                              className={`${buttonStyles.link} -mb-2 hidden self-end ride:inline-flex`}
-                            >
-                              {site.ride.next}: {cardHeading(index + 1)}
-                              <Arrow />
-                            </a>
+                            <p className="-mb-2 hidden justify-end ride:flex">
+                              <a href={`#${next.id}`} className={buttonStyles.link}>
+                                {site.ride.next}: {cardHeading(index + 1)}
+                                <Arrow />
+                              </a>
+                            </p>
                           )}
                         </>
                       )}

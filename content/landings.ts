@@ -267,7 +267,7 @@ export const landings: Landing[] = [
     ],
     metrics: [
       { value: "40%", label: "faster site load" },
-      { value: "22 points", label: "higher mobile page speed score" },
+      { value: "22", label: "points higher mobile page speed score" },
       { value: "85%", label: "test coverage" },
       { value: "100%", label: "cross-browser and device compatibility" },
       { value: "50%", label: "less deployment time" },
