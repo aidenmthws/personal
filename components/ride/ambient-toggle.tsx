@@ -2,6 +2,8 @@
 
 import { useState, type ReactNode } from "react";
 
+import { BarTip } from "@/components/ride/bar-tip";
+
 type AmbientToggleProps = {
   pauseLabel: string;
   playLabel: string;
@@ -36,14 +38,7 @@ export function AmbientToggle({ pauseLabel, playLabel, className = rideOnly, chi
       className={className}
     >
       {children ?? label}
-      {children && (
-        <span
-          aria-hidden="true"
-          className="bar-tip pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-sm bg-secondary px-2 py-1 text-label whitespace-nowrap text-secondary-foreground"
-        >
-          {label}
-        </span>
-      )}
+      {children && <BarTip>{label}</BarTip>}
     </button>
   );
 }
