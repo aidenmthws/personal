@@ -10,37 +10,39 @@ const cloudColor: Record<SkyStop, string> = {
   dusk: "#1a5551",
 };
 
-/* Each row is one cloud: x, y, width. */
+/* Each row is one cloud: x, y, width. They keep clear of the patch of sky the
+   sun crosses while its stop is on screen. */
 const cloudBanks: Record<SkyStop, [number, number, number][]> = {
   dawn: [[1020, 120, 420], [1660, 80, 360], [420, 190, 300], [2100, 200, 340]],
-  sunrise: [[930, 150, 340], [1500, 70, 460], [260, 90, 300], [2050, 170, 320]],
-  gold: [[820, 70, 380], [1380, 170, 300], [120, 150, 340], [1900, 90, 420]],
-  bright: [[700, 110, 460], [1240, 60, 320], [1640, 180, 380], [80, 60, 300], [2120, 110, 300]],
+  sunrise: [[1160, 150, 340], [1560, 70, 460], [260, 90, 300], [2050, 170, 320]],
+  gold: [[1280, 80, 380], [540, 150, 300], [120, 110, 340], [1900, 90, 420]],
+  bright: [[540, 110, 440], [1420, 70, 320], [1760, 180, 380], [80, 60, 300], [2120, 110, 300]],
   amber: [[640, 160, 480], [1160, 90, 360], [1720, 190, 420], [60, 110, 320], [2200, 70, 240]],
   sunset: [[560, 120, 440], [1220, 60, 380], [1800, 170, 360], [120, 200, 280]],
   dusk: [[820, 190, 420], [1500, 130, 360], [240, 150, 300]],
 };
 
-/** A flat cloud of stacked, rounded bars. */
+/* A cloud's humps, left to right: center and radius as shares of its width. */
+const HUMPS: [number, number][] = [
+  [0.2, 0.085],
+  [0.36, 0.125],
+  [0.56, 0.15],
+  [0.76, 0.095],
+];
+
+/** A flat-bottomed cloud: one path of humps on a rounded base. */
 function Cloud({ x, y, width, fill }: { x: number; y: number; width: number; fill: string }) {
-  const bar = Math.round(width * 0.075);
-  const bars = [
-    [0.2, 0, 0.42],
-    [0.06, bar, 0.82],
-    [0.34, bar * 2, 0.62],
-  ];
+  const whole = Math.round;
+  const base = y + whole(width * 0.2);
+  const foot = whole(width * 0.05);
+  const humps = HUMPS.map(([center, radius]) => {
+    const r = whole(width * radius);
+    return `M${whole(x + width * center) - r} ${base - foot}a${r} ${r} 0 1 1 ${2 * r} 0Z`;
+  }).join("");
   return (
     <g fill={fill}>
-      {bars.map(([left, top, share]) => (
-        <rect
-          key={top}
-          x={x + width * left}
-          y={y + top}
-          width={width * share}
-          height={bar + 2}
-          rx={bar / 2}
-        />
-      ))}
+      <path d={humps} />
+      <rect x={x + whole(width * 0.06)} y={base - foot * 2} width={whole(width * 0.88)} height={foot * 2} rx={foot} />
     </g>
   );
 }

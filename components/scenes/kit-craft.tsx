@@ -342,6 +342,11 @@ export function Veranda({ x, base, tint }: { x: number; base: number; tint: Tint
       <g stroke={OUTLINE} strokeWidth="2">
         <path d={`M${x + 60} ${base - 16}l26 0l-8 -10l-3 0l0 -62l-4 0l0 62l-3 0Z`} fill="#C8A24A" />
         <path d={`M${x + 58} ${base - 92}q15 12 30 0Z`} fill="#C8A24A" />
+        {/* The lamp is lit as the boat docks. */}
+        <g className="arrive-lamp">
+          <circle cx={x + 73} cy={base - 100} r="26" fill="#F3D98B" stroke="none" opacity="0.4" />
+          <path d={`M${x + 73} ${base - 116}q9 12 0 22q-9 -10 0 -22Z`} fill="#F3D98B" strokeWidth="1.5" />
+        </g>
         <rect x={x + 244} y={base - 52} width="44" height="36" fill="#6F5237" />
         <path d={`M${x + 258} ${base - 72}l16 0l-2 20l-12 0Z`} fill="#B4492B" />
       </g>
@@ -404,27 +409,130 @@ export function Bunting({
 export function Waterfall({ x, top, bottom, width = 54 }: { x: number; top: number; bottom: number; width?: number }) {
   const height = bottom - top;
   const threads = [0.16, 0.38, 0.62, 0.84];
+  /* The fall breaks on a ledge two fifths of the way down and spreads below it. */
+  const ledge = Math.round(top + height * 0.4);
+  const spread = width * 0.32;
   return (
     <g>
-      <path
-        d={`M${x} ${top}L${x + width} ${top}L${x + width * 1.22} ${bottom}L${x - width * 0.22} ${bottom}Z`}
-        fill="#f6f1e4"
-      />
+      <path d={`M${x} ${top}Q${x + width / 2} ${top - 10} ${x + width} ${top}L${x + width * 1.06} ${ledge}H${x - width * 0.06}Z`} fill="#f6f1e4" />
+      <path d={`M${x - spread * 0.5} ${ledge}H${x + width + spread * 0.5}L${x + width + spread} ${bottom}H${x - spread}Z`} fill="#f6f1e4" />
+      <path d={`M${x + width * 0.3} ${ledge}L${x + width * 0.22} ${bottom}H${x + width * 0.4}L${x + width * 0.44} ${ledge}Z`} fill="#dfe9e2" />
+      <g fill="#566a48">
+        <path d={`M${x - width * 0.7} ${ledge + 8}Q${x - width * 0.3} ${ledge - 16} ${x + width * 0.12} ${ledge + 4}Q${x - width * 0.2} ${ledge + 16} ${x - width * 0.7} ${ledge + 8}Z`} />
+        <path d={`M${x + width * 1.7} ${ledge + 10}Q${x + width * 1.3} ${ledge - 14} ${x + width * 0.9} ${ledge + 4}Q${x + width * 1.2} ${ledge + 18} ${x + width * 1.7} ${ledge + 10}Z`} />
+      </g>
       <g stroke="#a9c9c6" strokeWidth="3" strokeLinecap="round">
         {threads.map((ratio, index) => (
           <path
             key={ratio}
             className="fall ambient"
             style={{ animationDelay: `${index * 0.6}s` }}
-            d={`M${x + width * ratio} ${top + height * 0.08 + index * 26}v${height * 0.34}`}
+            d={`M${x + width * ratio} ${index % 2 ? ledge + 30 : top + height * 0.06}v${height * (index % 2 ? 0.3 : 0.22)}`}
           />
         ))}
       </g>
       <g fill="#fbf4e6">
-        <circle cx={x - 6} cy={bottom} r="24" />
-        <circle cx={x + width / 2} cy={bottom + 4} r="34" />
-        <circle cx={x + width + 6} cy={bottom} r="26" />
+        <circle cx={x - spread} cy={bottom + 2} r="22" />
+        <circle cx={x + width * 0.2} cy={bottom + 6} r="30" />
+        <circle cx={x + width * 0.8} cy={bottom + 4} r="34" />
+        <circle cx={x + width + spread} cy={bottom + 2} r="24" />
       </g>
+    </g>
+  );
+}
+
+/**
+ * A cantilevered shore net, the cheena vala of Kochi: a stilt platform, a
+ * pivoting beam weighted with stones at the back, and four bamboo arms holding
+ * a square net over the water. Drawn facing right; pass `flip` to face left.
+ */
+export function FishingNet({ x, base = WATERLINE, scale = 1, flip }: { x: number; base?: number; scale?: number; flip?: "flip" }) {
+  const wood = "#6f5237";
+  const corners: [number, number][] = [
+    [70, -50],
+    [190, -50],
+    [214, -18],
+    [48, -18],
+  ];
+  const tip: [number, number] = [124, -168];
+  const sag: [number, number] = [130, 2];
+  const [backLeft, backRight, frontRight, frontLeft] = corners;
+  return (
+    <g transform={`translate(${x} ${base}) scale(${flip ? -scale : scale} ${scale})`} strokeLinecap="round" strokeLinejoin="round">
+      {/* Stilts and deck. */}
+      <g stroke={wood} strokeWidth="5">
+        <path d="M-44 -12V14M-14 -12V14M18 -12V14M44 -12V14" />
+      </g>
+      <rect x="-54" y="-20" width="108" height="9" fill={wood} stroke={OUTLINE} strokeWidth="2" />
+      {/* The net, sagging to a point, with its mesh. */}
+      <path
+        d={`M${backLeft}L${backRight}L${frontRight}Q${sag[0] + 40} ${sag[1]} ${sag}Q${sag[0] - 40} ${sag[1]} ${frontLeft}Z`}
+        fill="#f3ede0"
+        fillOpacity="0.45"
+        stroke={OUTLINE}
+        strokeWidth="1.5"
+      />
+      <path
+        d={`M${backLeft}L${sag}L${backRight}M${frontLeft}Q${sag[0]} ${sag[1] - 34} ${frontRight}M100 -50L${sag}L160 -50M58 -32Q${sag[0]} -44 204 -32`}
+        fill="none"
+        stroke={OUTLINE}
+        strokeWidth="1"
+        opacity="0.55"
+      />
+      {/* Four bamboo arms from the beam's tip to the net's corners. */}
+      <g fill="none" stroke={wood} strokeWidth="4">
+        <path d={`M${tip}Q84 -120 ${backLeft}`} />
+        <path d={`M${tip}Q170 -120 ${backRight}`} />
+        <path d={`M${tip}Q196 -100 ${frontRight}`} />
+        <path d={`M${tip}Q62 -100 ${frontLeft}`} />
+      </g>
+      {/* The pivot frame and the long beam across it. */}
+      <g fill="none" stroke={OUTLINE} strokeWidth="9">
+        <path d="M-26 -20L0 -96L26 -20" />
+        <path d={`M-118 -34L${tip}`} />
+      </g>
+      <g fill="none" stroke={wood} strokeWidth="5">
+        <path d="M-26 -20L0 -96L26 -20" />
+        <path d={`M-118 -34L${tip}`} />
+      </g>
+      {/* Stones on ropes balance the net. */}
+      <g stroke={OUTLINE} strokeWidth="1.5">
+        <path d="M-114 -34V-12M-92 -45V-20M-70 -57V-30" fill="none" />
+        <g fill="#a8967d">
+          <ellipse cx="-114" cy="-6" rx="8" ry="7" />
+          <ellipse cx="-92" cy="-14" rx="7" ry="6" />
+          <ellipse cx="-70" cy="-24" rx="7" ry="6" />
+        </g>
+      </g>
+    </g>
+  );
+}
+
+/** A far-off shore net, as a plain silhouette for the far layer. */
+export function NetSilhouette({ x, base = WATERLINE, scale = 1, fill }: { x: number; base?: number; scale?: number; fill: string }) {
+  return (
+    <g transform={`translate(${x} ${base}) scale(${scale})`} fill="none" stroke={fill} strokeLinecap="round" strokeLinejoin="round">
+      <path d="M-10 0L0 -34L10 0M-42 -12L44 -60" strokeWidth="3" />
+      <path d="M44 -60L24 -16M44 -60L70 -16M24 -16Q47 -2 70 -16" strokeWidth="2" />
+    </g>
+  );
+}
+
+/** A country boat under a single square sail, small and far out on the lake. */
+export function SailBoat({ x, base, width = 90, sail = "#f3e6c8" }: { x: number; base: number; width?: number; sail?: string }) {
+  const mast = x + width * 0.46;
+  const tall = width * 0.95;
+  return (
+    <g stroke={OUTLINE} strokeWidth="2" strokeLinejoin="round">
+      <path d={`M${mast} ${base - 6}V${base - tall}`} fill="none" />
+      <path
+        d={`M${mast + 3} ${base - tall + 6}Q${mast + width * 0.5} ${base - tall * 0.62} ${mast + width * 0.36} ${base - 16}L${mast + 3} ${base - 14}Z`}
+        fill={sail}
+      />
+      <path
+        d={`M${x} ${base - 12}Q${x + width * 0.1} ${base} ${x + width * 0.3} ${base + 2}L${x + width * 0.7} ${base + 2}Q${x + width * 0.9} ${base} ${x + width} ${base - 12}Q${x + width * 0.5} ${base - 2} ${x} ${base - 12}Z`}
+        fill="#5a4029"
+      />
     </g>
   );
 }
