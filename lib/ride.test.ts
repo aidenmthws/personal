@@ -8,6 +8,7 @@ import {
   boatPose,
   boatWidth,
   boatX,
+  cardWidthRem,
   cardPose,
   easeDock,
   landingAfter,
@@ -303,9 +304,11 @@ test("the sun crosses the sky in one direction", () => {
 
 test("the boat docks clear of the card at every window size", () => {
   for (const viewport of [1024, 1280, 1440, 1920, 2560]) {
+    /* The root font size the stylesheet sets at this width. */
+    const rem = Math.min(18, Math.max(16, 12 + viewport * 0.003125));
     for (const id of order) {
-      const cardEdge = Math.max(32, viewport * 0.06) + (landingStage[id].card ? 672 : 512);
-      const center = boatDock(id, viewport);
+      const cardEdge = Math.max(32, viewport * 0.06) + cardWidthRem(id) * rem;
+      const center = boatDock(id, viewport, rem);
       const halfBoat = boatWidth(viewport) / 2;
       if (landingStage[id].side === "left") {
         assert.ok(center - halfBoat >= cardEdge, `${id} at ${viewport}`);

@@ -333,14 +333,15 @@ export type LandingStage = {
   side: "left" | "right";
   /** Where the boat docks, as the center of the boat in viewport widths. */
   boatVw: number;
-  /** Wide cards hold long lists, so they stay short enough for small windows. */
-  card?: "wide";
+  /** Wide cards hold long lists, so they stay short enough for small windows.
+      The hero card is a step wider than the rest, so the name sits on one line. */
+  card?: "wide" | "hero";
   /** The part of the art a narrow screen crops to, from 0 (left) to 1 (right). */
   focus: number;
 };
 
 export const landingStage: Record<LandingId, LandingStage> = {
-  shore: { side: "left", boatVw: 68, focus: 0.74 },
+  shore: { side: "left", boatVw: 68, focus: 0.74, card: "hero" },
   boatman: { side: "right", boatVw: 42, focus: 0.24 },
   source: { side: "left", boatVw: 58, focus: 0.74 },
   canal: { side: "right", boatVw: 40, focus: 0.26 },
@@ -353,21 +354,28 @@ export const landingStage: Record<LandingId, LandingStage> = {
 
 const CARD_INSET_VW = 6;
 const CARD_INSET_MIN_PX = 32;
-const CARD_WIDTH_PX = 512;
-const WIDE_CARD_WIDTH_PX = 672;
 const BOAT_CLEARANCE_PX = 24;
+
+/** A card's width in rem, matching the max-width classes in app/page.tsx. */
+export function cardWidthRem(id: LandingId) {
+  const { card } = landingStage[id];
+  return card === "wide" ? 42 : card === "hero" ? 36 : 32;
+}
 
 /** The boat's width in pixels. It grows with the art on wide screens. */
 export function boatWidth(viewport: number) {
   return Math.max(240, viewport / 6);
 }
 
-/** Where the boat docks at one landing, kept clear of that landing's card. */
-export function boatDock(id: LandingId, viewport: number) {
-  const { side, boatVw, card } = landingStage[id];
+/**
+ * Where the boat docks at one landing, kept clear of that landing's card.
+ * `rem` is the root font size in pixels, which grows on wide screens.
+ */
+export function boatDock(id: LandingId, viewport: number, rem = 16) {
+  const { side, boatVw } = landingStage[id];
   const center = (boatVw / 100) * viewport;
   const cardEdge = Math.max(CARD_INSET_MIN_PX, (CARD_INSET_VW / 100) * viewport) +
-    (card === "wide" ? WIDE_CARD_WIDTH_PX : CARD_WIDTH_PX);
+    cardWidthRem(id) * rem;
   const clearance = cardEdge + BOAT_CLEARANCE_PX + boatWidth(viewport) / 2;
   return side === "left"
     ? Math.max(center, clearance)
@@ -375,13 +383,13 @@ export function boatDock(id: LandingId, viewport: number) {
 }
 
 /** The boat's center between docks, in pixels from the left of the screen. */
-export function boatX(world: number, order: LandingId[], viewport: number) {
+export function boatX(world: number, order: LandingId[], viewport: number, rem = 16) {
   const index = clamp(Math.floor(world), 0, order.length - 1);
   const next = Math.min(index + 1, order.length - 1);
   const t = clamp(world - index);
   const eased = t * t * (3 - 2 * t);
-  const from = boatDock(order[index], viewport);
-  return from + (boatDock(order[next], viewport) - from) * eased;
+  const from = boatDock(order[index], viewport, rem);
+  return from + (boatDock(order[next], viewport, rem) - from) * eased;
 }
 
 /** The boat's gently winding path, in pixels and degrees. */
