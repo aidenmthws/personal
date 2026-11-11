@@ -20,6 +20,9 @@ async function expectDocked(page: Page, id: string) {
     .toBeLessThanOrEqual(1);
 }
 
+/** Safari moves between links with Option and Tab; plain Tab stops only at buttons and fields. */
+const tabKey = (browserName: string) => (browserName === "webkit" ? "Alt+Tab" : "Tab");
+
 /** No WCAG A or AA failures that axe can find. */
 async function expectAccessible(page: Page) {
   const results = await new AxeBuilder({ page })
@@ -42,13 +45,14 @@ test.describe("the hero", () => {
     await expect(shore.getByRole("link", { name: "Resume (PDF)" })).toHaveAttribute("href", "/Aiden_Mathews_resume.pdf");
   });
 
-  test("Tab reaches Cast off before the route map", async ({ page }) => {
+  test("Tab reaches Cast off before the route map", async ({ page, browserName }) => {
+    const tab = tabKey(browserName);
     await page.goto("/");
     await readyToRide(page);
 
     const seen: string[] = [];
     for (let press = 0; press < 8; press += 1) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(tab);
       seen.push(await page.evaluate(() => document.activeElement?.textContent?.trim() ?? ""));
       if (seen.at(-1) === "Cast off") break;
     }
@@ -93,13 +97,14 @@ test.describe("finding your place on the Ride", () => {
     await expect(page.locator("#ride #harbor").getByRole("link", { name: /^Next:/ })).toHaveCount(0);
   });
 
-  test("Tab stops at every landing", async ({ page }) => {
+  test("Tab stops at every landing", async ({ page, browserName }) => {
+    const tab = tabKey(browserName);
     await page.goto("/");
     await readyToRide(page);
 
     const visited = new Set<string>();
     for (let press = 0; press < 40; press += 1) {
-      await page.keyboard.press("Tab");
+      await page.keyboard.press(tab);
       const id = await page.evaluate(() => document.activeElement?.closest("[data-landing]")?.id ?? "");
       if (id) visited.add(id);
       if (id === "harbor") break;
