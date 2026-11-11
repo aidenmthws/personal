@@ -1,4 +1,5 @@
 import { ContactLinks } from "@/components/contact-links";
+import { MetricRow, ProjectHeading } from "@/components/landing-details";
 import { NetCatch } from "@/components/net-catch";
 import { SkillJars } from "@/components/skill-jars";
 import { TagList } from "@/components/tag-list";
@@ -17,40 +18,32 @@ function skillStops(skills: string[]) {
   );
 }
 
-function Headline({ value, label }: { value: string; label: string }) {
-  return (
-    <p className="flex items-baseline gap-4">
-      <span className="font-display text-metric">{value}</span>
-      <span className="text-label text-muted-foreground">{label}</span>
-    </p>
-  );
-}
-
 /** A Ride card's content. Full bullets stay on Dry Land. */
 export function LandingCardBody({ landing }: { landing: LandingContent }) {
-  const metric = landing.metrics[0];
+  /* Lists speak for themselves, so those cards skip the summary. */
+  const showsSummary = !landing.projects && !landing.skillGroups;
 
   return (
     <>
-      <p>{landing.summary}</p>
+      {showsSummary && <p>{landing.summary}</p>}
 
-      {metric && landing.catch ? (
+      {landing.catch ? (
         <NetCatch labels={site.net} results={landing.catch}>
-          <Headline value={metric.value} label={metric.label} />
+          <MetricRow metrics={landing.metrics} />
         </NetCatch>
       ) : (
-        metric && <Headline value={metric.value} label={metric.label} />
+        <MetricRow metrics={landing.metrics} />
       )}
 
       {landing.coursework && <TagList items={landing.coursework} />}
 
       {landing.projects?.map((project) => (
         <div key={project.name}>
-          <h3 className="font-medium">{project.name}</h3>
-          <p className="text-label text-muted-foreground">
-            {project.status ? `${project.dates}. ${project.status}.` : project.dates}
-          </p>
-          <TagList items={project.stack} />
+          <ProjectHeading project={project} />
+          <p className="mt-1">{project.summary}</p>
+          <div className="mt-1">
+            <TagList items={project.stack} />
+          </div>
         </div>
       ))}
 

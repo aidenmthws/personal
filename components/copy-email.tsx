@@ -14,8 +14,8 @@ type CopyState = "idle" | "done" | "failed";
 const subscribe = () => () => {};
 
 /**
- * The button does nothing without script, so it holds its space, hidden, until
- * the page hydrates. Without script, a plain email link stands in for it.
+ * Sits beside the address, which is a plain email link. The button does nothing
+ * without script, so it holds its space, hidden, until the page hydrates.
  */
 export function CopyEmail({ email, labels }: CopyEmailProps) {
   const [state, setState] = useState<CopyState>("idle");
@@ -31,25 +31,18 @@ export function CopyEmail({ email, labels }: CopyEmailProps) {
   }
 
   return (
-    <div>
-      <noscript>
-        <a href={`mailto:${email}`} className="inline-block py-2.5 break-all">
-          {email}
-        </a>
-      </noscript>
-      <div className={hydrated ? "" : "invisible"}>
-        <button type="button" onClick={copy} className={buttonStyles.outline}>
-          {labels.action}
-        </button>
-        <p role="status" className="mt-2 text-label">
-          {state === "done" && labels.done}
-          {state === "failed" && (
-            <>
-              {labels.failed} <span className="font-mono select-all">{email}</span>
-            </>
-          )}
-        </p>
-      </div>
+    <div className={`flex flex-wrap items-center gap-x-4 ${hydrated ? "" : "invisible"}`}>
+      <button type="button" onClick={copy} className={buttonStyles.link}>
+        {labels.action}
+      </button>
+      <p role="status" className="text-label">
+        {state === "done" && labels.done}
+        {state === "failed" && (
+          <>
+            {labels.failed} <span className="font-mono select-all">{email}</span>
+          </>
+        )}
+      </p>
     </div>
   );
 }
