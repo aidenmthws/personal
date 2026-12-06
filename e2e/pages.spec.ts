@@ -62,29 +62,25 @@ test.describe("the hero", () => {
 });
 
 test.describe("finding your place on the Ride", () => {
-  test("the route bar names the stop and counts it, and says so aloud", async ({ page }) => {
+  test("the route bar marks the stop and says so aloud", async ({ page }) => {
     await page.goto("/");
     await readyToRide(page);
     const bar = page.locator("[data-route-bar]");
-    await expect(bar.locator("[data-here-name]")).toHaveText("Shore");
-    await expect(bar.locator("[data-here-count]")).toHaveText("1");
+    await expect(bar.locator('[data-route-dot="0"]')).toHaveAttribute("aria-current", "location");
 
     await page.keyboard.press("ArrowDown");
     await expectDocked(page, "boatman");
-    await expect(bar.locator("[data-here-name]")).toHaveText("About");
-    await expect(bar.locator("[data-here-count]")).toHaveText("2");
+    await expect(bar.locator('[data-route-dot="1"]')).toHaveAttribute("aria-current", "location");
     await expect(bar.getByRole("status")).toHaveText("About");
   });
 
-  test("the bar stays readable when the visitor is idle", async ({ page }) => {
+  test("the bar fades to its river when the visitor is idle", async ({ page }) => {
     await page.goto("/#harbor");
     await readyToRide(page);
-    await page.waitForTimeout(4000);
 
     const bar = page.locator("[data-route-bar]");
-    await expect(bar.locator("[data-here-name]")).toHaveText("Contact");
-    expect(await bar.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgb(243, 237, 224)");
-    expect(await bar.locator("nav").evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
+    await expect(bar).toHaveAttribute("data-idle", "on", { timeout: 6000 });
+    await expect.poll(() => bar.locator("nav").evaluate((el) => getComputedStyle(el).opacity)).toBe("0.6");
   });
 
   test("every card but the last offers the next stop, and it works", async ({ page }) => {

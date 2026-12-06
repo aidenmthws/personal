@@ -37,19 +37,23 @@ function Here({ className = "" }: { className?: string }) {
 }
 
 /**
- * The Ride's map: a river with a dot per landing and a boat on it, pinned to the
- * bottom of the screen. It always says where the visitor is. Stops are real
- * links, and it comes after the landings in the page, so Tab reaches the cards
- * first.
+ * The Ride's map: a slim river with a dot per landing and a boat on it, pinned
+ * to the bottom of the screen. It fades back to that river when the visitor is
+ * idle. Stops are real links, and it comes after the landings in the page, so
+ * Tab reaches the cards first.
  */
 export function RouteMap() {
   const width = ROUTE_STEP * landings.length;
   return (
     <div
       data-route-bar
-      className="card-lift fixed bottom-4 left-1/2 z-40 hidden w-max -translate-x-1/2 items-center gap-2 rounded-sm border-keyline border-border bg-background pl-4 ride:flex"
+      className="fixed bottom-4 left-1/2 z-40 hidden w-max -translate-x-1/2 items-center gap-1 ride:flex"
     >
-      <Here className="w-40 leading-tight" />
+      {/* The bar's panel. It fades on its own, so the river can stay. */}
+      <div
+        aria-hidden="true"
+        className="bar-fade absolute inset-0 -z-10 rounded-sm border-keyline border-border bg-background"
+      />
       <nav aria-label={site.ride.routeLabel}>
         <div className="relative">
           <svg
@@ -65,41 +69,38 @@ export function RouteMap() {
               dots, the river, and the boat marker stay in line whatever the
               root font size. */}
           <ol className="route-stops relative flex">
-            {landings.map((landing, index) => {
-              const label = stopLabel(landing);
-              return (
-                <li key={landing.id} className="relative">
-                  <a
-                    href={`#${landing.id}`}
-                    data-route-dot={index}
-                    data-label={label}
-                    aria-current={index === 0 ? "location" : undefined}
-                    className="route-stop group relative flex h-[44px] w-[64px] items-center justify-center no-underline"
-                  >
-                    {/* A dot on the river. It grows when pointed at, and turns
-                        red when a skill lights this landing. */}
-                    <span
-                      aria-hidden="true"
-                      className="route-dot absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full border-2 border-foreground bg-background group-hover:scale-150 group-focus-visible:scale-150 group-aria-[current=location]:bg-foreground group-data-lit:scale-175 group-data-lit:border-accent group-data-lit:bg-accent"
-                      style={{ left: "50%", top: routePoint(index).y }}
-                    />
-                    <span className="route-name pointer-events-none absolute bottom-full left-1/2 mb-3 -translate-x-1/2 rounded-sm border-keyline border-border bg-background px-2 py-1 text-label whitespace-nowrap text-foreground">
-                      {label === landing.title ? label : `${label}, ${landing.title}`}
-                    </span>
-                  </a>
-                </li>
-              );
-            })}
+            {landings.map((landing, index) => (
+              <li key={landing.id} className="relative">
+                <a
+                  href={`#${landing.id}`}
+                  data-route-dot={index}
+                  data-label={stopLabel(landing)}
+                  aria-current={index === 0 ? "location" : undefined}
+                  className="route-stop group relative flex h-[44px] w-[64px] items-center justify-center text-muted-foreground no-underline aria-[current=location]:text-accent"
+                >
+                  {/* A dot on the river. It grows when pointed at, and turns
+                      red when a skill lights this landing. */}
+                  <span
+                    aria-hidden="true"
+                    className="route-dot absolute size-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-muted-foreground group-hover:scale-150 group-focus-visible:scale-150 group-data-lit:scale-175 group-data-lit:bg-accent"
+                    style={{ left: "50%", top: routePoint(index).y }}
+                  />
+                  <span className="route-name pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-sm bg-secondary px-2 py-1 text-label whitespace-nowrap text-secondary-foreground">
+                    {landing.title}
+                  </span>
+                </a>
+              </li>
+            ))}
           </ol>
           <div data-route-boat aria-hidden="true" className="pointer-events-none absolute top-0 left-0">
-            <svg viewBox="0 0 34 16" width="28" height="13" className="-translate-x-1/2 -translate-y-[85%]">
+            <svg viewBox="0 0 34 16" width="28" height="13" className="-translate-x-1/2 -translate-y-[70%]">
               <path d="M1 3C6 8 12 9 17 9S28 8 33 3C31 11 25 15 17 15S3 11 1 3Z" fill="#6f5237" stroke="#14221f" strokeWidth="1.5" />
               <path d="M12 9L13 4H21L22 9Z" fill="#b4492b" stroke="#14221f" strokeWidth="1.5" />
             </svg>
           </div>
         </div>
       </nav>
-      <div className="flex items-center border-l border-rule px-1">
+      <div className="bar-fade flex items-center">
         <button
           type="button"
           data-tour-toggle
@@ -108,7 +109,7 @@ export function RouteMap() {
           data-play={site.ride.tour.play}
           data-pause={site.ride.tour.pause}
           data-again={site.ride.tour.again}
-          className="tour-toggle relative flex size-11 items-center justify-center rounded-sm text-accent hover:bg-muted"
+          className="tour-toggle relative flex size-11 items-center justify-center rounded-sm text-accent"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="tour-play size-5" fill="currentColor">
             <path d="M7 4.5v15l12.5-7.5z" />
@@ -125,7 +126,7 @@ export function RouteMap() {
         <AmbientToggle
           pauseLabel={site.ride.pause}
           playLabel={site.ride.play}
-          className="ambient-toggle group relative flex size-11 items-center justify-center rounded-sm text-foreground hover:bg-muted"
+          className="ambient-toggle group relative flex size-11 items-center justify-center rounded-sm text-foreground"
         >
           <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             <path d="M3 9c3-2.5 6-2.5 9 0s6 2.5 9 0M3 15c3-2.5 6-2.5 9 0s6 2.5 9 0" />

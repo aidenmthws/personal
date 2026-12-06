@@ -47,6 +47,10 @@ const SHORE_MS = 1000;
 const CARD_CONTROL = '[data-card] :is(a, button, summary, [role="toolbar"])';
 /** How far a finger must travel to count as a swipe. */
 const SWIPE_PX = 40;
+/** How long the route bar waits without input before it fades. */
+const BAR_IDLE_MS = 3000;
+/** The visitor's own input, which wakes the route bar. */
+const WAKE_EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "touchstart", "focusin"] as const;
 
 const pinnedKeySteps: Record<string, number> = {
   ArrowDown: 1,
@@ -78,6 +82,7 @@ export function RideController() {
     const boat = page.querySelector<HTMLElement>("[data-boat]");
     const routeBoat = page.querySelector<HTMLElement>("[data-route-boat]");
     const tourToggle = page.querySelector<HTMLElement>("[data-tour-toggle]");
+    const routeBar = page.querySelector<HTMLElement>("[data-route-bar]");
     const hereNames = [...page.querySelectorAll<HTMLElement>("[data-here-name]")];
     const hereCounts = [...page.querySelectorAll<HTMLElement>("[data-here-count]")];
     const hereProgress = page.querySelector<HTMLElement>("[data-here-progress]");
@@ -127,6 +132,27 @@ export function RideController() {
     let wheel: WheelGesture | null = null;
     let wheelIsNative = false;
     let touchY: number | null = null;
+
+    /* The route bar fades after a spell without input. Only the visitor's own
+       input wakes it, not the guided ride's scrolling. */
+    let idleTimer = 0;
+    let wakeX = -1;
+    let wakeY = -1;
+    function wakeBar(event?: Event) {
+      /* Browsers send a pointermove after scrolling even when the mouse is still. */
+      if (event instanceof PointerEvent && event.type === "pointermove") {
+        if (event.clientX === wakeX && event.clientY === wakeY) return;
+        wakeX = event.clientX;
+        wakeY = event.clientY;
+      }
+      /* The flag lives on the bar, not the root, so waking restyles only the
+         bar. A whole-page restyle mid-flick stalls WebKit. */
+      if (routeBar?.dataset.idle) delete routeBar.dataset.idle;
+      window.clearTimeout(idleTimer);
+      idleTimer = window.setTimeout(() => {
+        if (routeBar) routeBar.dataset.idle = "on";
+      }, BAR_IDLE_MS);
+    }
 
     function syncLayout() {
       if (stage.matches) root.dataset.ride = "on";
@@ -574,6 +600,8 @@ export function RideController() {
     ride.addEventListener("click", onClick);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
     document.addEventListener("click", onPageClick);
+    for (const type of WAKE_EVENTS) window.addEventListener(type, wakeBar, { passive: true });
+    wakeBar();
     tourToggle?.addEventListener("click", onTourToggle);
     document.addEventListener("visibilitychange", syncClock);
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -594,6 +622,9 @@ export function RideController() {
       ride.removeEventListener("click", onClick);
       window.removeEventListener("pointermove", onPointerMove);
       document.removeEventListener("click", onPageClick);
+      for (const type of WAKE_EVENTS) window.removeEventListener(type, wakeBar);
+      window.clearTimeout(idleTimer);
+      if (routeBar) delete routeBar.dataset.idle;
       tourToggle?.removeEventListener("click", onTourToggle);
       document.removeEventListener("visibilitychange", syncClock);
       window.removeEventListener("scroll", onScroll);

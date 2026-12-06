@@ -859,15 +859,19 @@ html:not([data-ride]):has(#ride) {
   }
 }
 
-/* A stop names itself when pointed at or focused. The bar's readout already
-   names the one the boat is at. */
-.route-name {
+/* The name of the landing you are at, unless you are pointing at another. */
+[data-ride] .route-name {
   opacity: 0;
 }
 
-.route-stop:hover .route-name,
-.route-stop:focus-visible .route-name {
+[data-ride] .route-stop:hover .route-name,
+[data-ride] .route-stop:focus-visible .route-name,
+[data-ride] .route-stop[aria-current] .route-name {
   opacity: 1;
+}
+
+[data-ride] .route-stops:hover .route-stop[aria-current]:not(:hover) .route-name {
+  opacity: 0;
 }
 
 /* The ride button shows play, pause, or start again. */
@@ -889,6 +893,23 @@ html:not([data-ride]):has(#ride) {
 button:hover > .bar-tip,
 button:focus-visible > .bar-tip {
   opacity: 1;
+}
+
+/* After a few seconds without input the bar fades to its river and stops.
+   Pointing at it or tabbing into it brings it straight back. */
+[data-route-bar] .bar-fade,
+[data-route-bar] nav,
+[data-route-bar] .route-name {
+  transition: opacity 0.5s ease;
+}
+
+[data-ride] [data-route-bar][data-idle]:not(:hover, :focus-within) .bar-fade,
+[data-ride] [data-route-bar][data-idle]:not(:hover, :focus-within) .route-name {
+  opacity: 0;
+}
+
+[data-ride] [data-route-bar][data-idle]:not(:hover, :focus-within) nav {
+  opacity: 0.6;
 }
 
 /* The stops list closes its marker when open. */

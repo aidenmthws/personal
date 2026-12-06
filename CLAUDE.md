@@ -4,7 +4,7 @@ A personal portfolio site themed as a boat ride down a Kerala backwater. The res
 
 ## Scope
 
-The MVP, the living-river pass, and the revamp have shipped: all nine landings with resume content, the Ride, Dry Land (`/dry-land`), Harbor contact, the stacked page, and on top of those a per-landing scene kit with people and reflections, a sun that crosses the sky, arrival events, a route bar that always names the current stop, a stops bar on the stacked page, a guided ride started by Cast off, and two interactions (the Broad water net and Spice market skill lighting). `docs/revamp-audit.md` records what the revamp found and why each rule below changed.
+The MVP, the living-river pass, and the revamp have shipped: all nine landings with resume content, the Ride, Dry Land (`/dry-land`), Harbor contact, the stacked page, and on top of those a per-landing scene kit with people and reflections, a sun that crosses the sky, arrival events, a slim route bar that names the current stop and fades to its river when idle, a stops bar on the stacked page, a guided ride started by Cast off, and two interactions (the Broad water net and Spice market skill lighting). `docs/revamp-audit.md` records what the revamp found and why each rule below changed.
 
 Three former add-ons shipped in the revamp, each in a small form. Do not grow them without asking: the phone route map is the stacked page's stops bar (no left-rail boat), the veranda lamp lights on arrival (no "currently" line until Aiden writes one), and there is one easter egg (the Shore's kingfisher dives now and then).
 
