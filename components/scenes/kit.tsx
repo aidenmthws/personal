@@ -222,14 +222,14 @@ function quad(a: number, c: number, b: number, t: number) {
 }
 
 /** A hex color made darker, as solid paint, so detail costs no blending. */
-function darken(hex: string, amount = 0.25) {
+export function darken(hex: string, amount = 0.25) {
   const value = parseInt(hex.slice(1), 16);
   const channel = (shift: number) => Math.round(((value >> shift) & 255) * (1 - amount));
   return `rgb(${channel(16)} ${channel(8)} ${channel(0)})`;
 }
 
 /** A hex color made lighter, as solid paint, for the side the sun is on. */
-function lighten(hex: string, amount = 0.16) {
+export function lighten(hex: string, amount = 0.16) {
   const value = parseInt(hex.slice(1), 16);
   const channel = (shift: number) => {
     const part = (value >> shift) & 255;
@@ -331,6 +331,25 @@ export function Palm({
           <circle cx={topX - 1} cy={topY + 14} r={height * 0.016} />
         </g>
       )}
+    </g>
+  );
+}
+
+/**
+ * A banana plant, as grows beside every backwater house: broad paddle leaves
+ * on a short stem, and a bunch hanging under them. The shapes never change,
+ * so each plant after the first costs almost nothing to send.
+ */
+export function Banana({ x, base, scale = 1, tint, flip }: { x: number; base: number; scale?: number; tint: Tint; flip?: "flip" }) {
+  const front = lighten(tint.bank, 0.14);
+  return (
+    <g transform={`translate(${x} ${base}) scale(${flip ? -scale : scale} ${scale})`}>
+      <path d="M3 -48Q40 -72 68 -42Q38 -46 4 -42ZM-3 -48Q-36 -68 -60 -34Q-34 -42 -4 -42Z" fill={tint.shade} />
+      <path d="M-5 0L-3 -52H3L5 0Z" fill={tint.bank} />
+      <path d="M5 -46q11 3 11 14" fill="none" stroke={tint.lip} strokeWidth="2.5" />
+      <path d="M10 -32q6 -3 12 0v6q-6 4 -12 0ZM11 -24q5 -2 10 0v6q-5 3 -10 0Z" fill="#c9b44a" />
+      <path d="M0 -50Q-20 -90 -10 -130Q10 -98 4 -52ZM2 -52Q20 -106 60 -110Q52 -76 6 -48ZM-2 -52Q-24 -102 -64 -98Q-50 -68 -6 -48Z" fill={front} />
+      <path d="M0 -52Q-12 -92 -10 -128M3 -52Q26 -94 58 -108M-3 -52Q-28 -90 -62 -97" fill="none" stroke={tint.shade} strokeWidth="1.5" />
     </g>
   );
 }

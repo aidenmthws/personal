@@ -506,6 +506,11 @@ html:not([data-ride]):has(#ride) {
     animation: nibble 6s ease-in-out infinite;
   }
 
+  /* Lamp flames and their light on the water. */
+  [data-ride] .flicker {
+    animation: glitter 4s ease-in-out infinite;
+  }
+
   [data-ride] .dive {
     animation: dive 28s ease-in-out infinite;
   }
