@@ -133,11 +133,6 @@ export const site = {
     hint: "Point at a skill, or tap it, to light its landings on the route map.",
     usedAt: "used at",
   },
-  copyEmail: {
-    action: "Copy email",
-    done: "Email copied.",
-    failed: "Copying failed. Select the address:",
-  },
   notFound: {
     pageTitle: "Page not found | Aiden Mathews",
     title: "This stretch of river is not on the route.",

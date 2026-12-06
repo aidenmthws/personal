@@ -1,4 +1,3 @@
-import { CopyEmail } from "@/components/copy-email";
 import { ResumeLink } from "@/components/resume-link";
 import { buttonStyles } from "@/components/ui/button-styles";
 import { site } from "@/content/landings";
@@ -8,15 +7,12 @@ import { site } from "@/content/landings";
 export function ContactLinks() {
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
-        <a
-          href={`mailto:${site.email}`}
-          className="inline-flex min-h-11 items-center font-display text-lead break-all text-foreground"
-        >
-          {site.email}
-        </a>
-        <CopyEmail email={site.email} labels={site.copyEmail} />
-      </div>
+      <a
+        href={`mailto:${site.email}`}
+        className="inline-flex min-h-11 items-center self-start font-display text-lead break-all text-foreground"
+      >
+        {site.email}
+      </a>
       <div className="flex flex-wrap items-center gap-4">
         <ResumeLink variant="accent" />
         <a href={site.linkedin.href} className={buttonStyles.outline}>

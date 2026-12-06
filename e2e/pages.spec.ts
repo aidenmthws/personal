@@ -111,30 +111,6 @@ test.describe("the cards", () => {
     await expect(harbor.getByRole("link", { name: "Download resume (PDF)" })).toBeVisible();
     await expect(harbor.getByRole("link", { name: "LinkedIn" })).toHaveAttribute("href", /linkedin\.com\/in\/aiden-mathews/);
   });
-
-  test("copying the email confirms, and a failed copy says so with the address", async ({ page }) => {
-    await page.goto("/dry-land");
-    const harbor = page.locator("#harbor");
-
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, "clipboard", {
-        value: { writeText: () => Promise.resolve() },
-        configurable: true,
-      });
-    });
-    await harbor.getByRole("button", { name: "Copy email" }).click();
-    await expect(harbor.getByRole("status")).toHaveText("Email copied.");
-
-    await page.evaluate(() => {
-      Object.defineProperty(navigator, "clipboard", {
-        value: { writeText: () => Promise.reject(new Error("denied")) },
-        configurable: true,
-      });
-    });
-    await harbor.getByRole("button", { name: "Copy email" }).click();
-    await expect(harbor.getByRole("status")).toContainText("Copying failed. Select the address:");
-    await expect(harbor.getByRole("status")).toContainText(EMAIL);
-  });
 });
 
 test.describe("on a phone", () => {
