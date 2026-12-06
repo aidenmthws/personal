@@ -116,7 +116,6 @@ export const site = {
     routeLabel: "Route map",
     stops: "All stops",
     of: "of",
-    next: "Next",
     pause: "Pause motion",
     play: "Play motion",
     tour: {

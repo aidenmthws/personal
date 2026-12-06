@@ -19,12 +19,6 @@ import { Landing } from "@/components/ui/landing";
 import { landings, site } from "@/content/landings";
 import { landingSky, landingStage } from "@/lib/ride";
 
-/** The heading of the card at a landing, as the route map names it. */
-function cardHeading(index: number) {
-  const landing = landings[index];
-  return landing.org ?? landing.dryTitle;
-}
-
 function Arrow() {
   return (
     <svg aria-hidden="true" viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -113,17 +107,7 @@ export default function RidePage() {
                           </p>
                         </>
                       ) : (
-                        <>
-                          <LandingCardBody landing={landing} />
-                          {next && (
-                            <p className="-mb-2 hidden justify-end ride:flex">
-                              <a href={`#${next.id}`} className={buttonStyles.link}>
-                                {site.ride.next}: {cardHeading(index + 1)}
-                                <Arrow />
-                              </a>
-                            </p>
-                          )}
-                        </>
+                        <LandingCardBody landing={landing} />
                       )}
                     </Landing.Body>
                   </Card.Body>

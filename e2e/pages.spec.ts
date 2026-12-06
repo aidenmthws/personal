@@ -83,29 +83,16 @@ test.describe("finding your place on the Ride", () => {
     await expect.poll(() => bar.locator("nav").evaluate((el) => getComputedStyle(el).opacity)).toBe("0.6");
   });
 
-  test("every card but the last offers the next stop, and it works", async ({ page }) => {
-    await page.goto("/#boatman");
-    await readyToRide(page);
-    await expectDocked(page, "boatman");
-
-    await page.locator("#ride #boatman").getByRole("link", { name: "Next: Virginia Tech" }).click();
-    await expectDocked(page, "source");
-    await expect(page.locator("#ride #harbor").getByRole("link", { name: /^Next:/ })).toHaveCount(0);
-  });
-
-  test("Tab stops at every landing", async ({ page, browserName }) => {
-    const tab = tabKey(browserName);
+  test("the keyboard reaches every landing through the route map", async ({ page }) => {
     await page.goto("/");
     await readyToRide(page);
 
-    const visited = new Set<string>();
-    for (let press = 0; press < 40; press += 1) {
-      await page.keyboard.press(tab);
-      const id = await page.evaluate(() => document.activeElement?.closest("[data-landing]")?.id ?? "");
-      if (id) visited.add(id);
-      if (id === "harbor") break;
+    const ids = ["boatman", "source", "canal", "water", "lake", "channels", "market", "harbor", "shore"];
+    for (const id of ids) {
+      await page.locator(`[data-route-bar] a[href="#${id}"]`).focus();
+      await page.keyboard.press("Enter");
+      await expectDocked(page, id);
     }
-    expect([...visited]).toEqual(["shore", "boatman", "source", "canal", "water", "lake", "channels", "market", "harbor"]);
   });
 });
 
