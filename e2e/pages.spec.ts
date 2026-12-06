@@ -42,7 +42,7 @@ test.describe("the hero", () => {
     await expect(shore.getByText(/Interned at Freddie Mac, Juume AI, and Bunchful Enterprise/)).toBeVisible();
     await expect(shore.getByRole("link", { name: "Cast off" })).toBeVisible();
     await expect(shore.getByRole("link", { name: "Read the plain version" })).toHaveAttribute("href", "/dry-land");
-    await expect(shore.getByRole("link", { name: "Resume (PDF)" })).toHaveAttribute("href", "/Aiden_Mathews_resume.pdf");
+    await expect(shore.getByRole("link", { name: "Resume", exact: true })).toHaveAttribute("href", "/Aiden_Mathews_resume.pdf");
   });
 
   test("Tab reaches Cast off before the route map", async ({ page, browserName }) => {

@@ -100,7 +100,7 @@ export const site = {
     castOff: "Cast off",
     dryLand: "Dry Land",
     plain: "Read the plain version",
-    resume: "Resume (PDF)",
+    resume: "Resume",
     emailMe: "Email me",
   },
   skipLinks: {

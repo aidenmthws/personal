@@ -100,7 +100,7 @@ export default function RidePage() {
                             <Link href="/dry-land" className={buttonStyles.outline}>
                               {site.actions.plain}
                             </Link>
-                            <ResumeLink variant="link" label={site.actions.resume} />
+                            <ResumeLink variant="outline" label={site.actions.resume} />
                           </div>
                           <p className="hidden text-label text-muted-foreground ride:block">
                             {site.ride.hint}
