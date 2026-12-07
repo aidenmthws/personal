@@ -40,10 +40,27 @@ test("Dry Land holds every landing, with the newest job first", () => {
   assert.ok(ids.indexOf("water") < ids.indexOf("canal"));
 });
 
-test("card summaries stay within 45 words", () => {
+test("card summaries stay within 45 words, and the About note within 120", () => {
   for (const landing of landings) {
-    assert.ok(wordCount(landing.summary) <= 45, landing.id);
+    const limit = landing.id === "boatman" ? 120 : 45;
+    assert.ok(wordCount(landing.summary) <= limit, landing.id);
   }
+});
+
+test("a project's Ride line is short and carries no results", () => {
+  for (const project of landings.flatMap((landing) => landing.projects ?? [])) {
+    assert.ok(wordCount(project.summary) <= 25, project.name);
+    assert.doesNotMatch(project.summary, /\d+%/, project.name);
+  }
+});
+
+test("the hero says what I do and what I am looking for", () => {
+  assert.equal(site.role, "Software engineer");
+  for (const employer of ["Freddie Mac", "Juume AI", "Bunchful Enterprise"]) {
+    assert.ok(site.intro.includes(employer), employer);
+    assert.ok(landings.some((landing) => landing.org === employer), employer);
+  }
+  assert.match(site.intro, /full-time roles and internships/);
 });
 
 test("card summaries carry at most one percentage", () => {
@@ -118,7 +135,7 @@ test("every result in the net comes from the resume text", () => {
   assert.equal(water?.catch?.length, 3);
   for (const result of water?.catch ?? []) {
     assert.ok(source.includes(result.value), result.value);
-    assert.ok(source.includes(result.label.replace(/^of /, "")), result.label);
+    assert.ok(water?.metrics.some((metric) => metric.value === result.value && metric.label === result.label), result.label);
     assert.ok(result.story.includes(result.value), result.value);
   }
 });

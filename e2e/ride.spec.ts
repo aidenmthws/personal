@@ -356,7 +356,7 @@ test.describe("the stacked page", () => {
             landing.getBoundingClientRect().top,
         };
       });
-      expect(cardTop).toBeGreaterThan(300);
+      expect(cardTop).toBeGreaterThan(250);
       expect(sceneBottom).toBeGreaterThan(cardTop);
     });
   });

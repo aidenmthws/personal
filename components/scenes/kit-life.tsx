@@ -188,6 +188,12 @@ export function WashingLine({ x, y, width, colors }: { x: number; y: number; wid
       {colors.map((color, index) => (
         <rect key={index} x={x + 6 + index * step} y={y + 9} width={step - 12} height={26 + (index % 2) * 7} fill={color} />
       ))}
+      {/* White cloth is kasavu, with a woven gold border along its hem. */}
+      {colors.map((color, index) =>
+        color === "#f3ede0" ? (
+          <rect key={index} x={x + 6 + index * step} y={y + 29 + (index % 2) * 7} width={step - 12} height="3" fill="#c8a24a" />
+        ) : null,
+      )}
     </g>
   );
 }
@@ -314,6 +320,27 @@ export function Hornbill({ x, y, scale = 1 }: { x: number; y: number; scale?: nu
       <path d="M-20 -1Q-26 -5 -31 -3Q-29 4 -20 4Z" fill="#f2e2a0" />
       <path d="M-30 -2Q-44 2 -52 10Q-40 6 -30 4Z" fill="#e8b830" />
       <path d="M-31 -4Q-40 -11 -48 -3Q-40 -5 -31 -1Z" fill="#e8b830" />
+    </g>
+  );
+}
+
+/** A Nilgiri tahr, the mountain goat of the high Ghats, standing on a crest and facing right. */
+export function Tahr({ x, base, scale = 1, flip }: { x: number; base: number; scale?: number; flip?: "flip" }) {
+  return (
+    <g transform={`translate(${x} ${base}) scale(${flip ? -scale : scale} ${scale})`}>
+      <path d="M-15 0V-11Q-18 -20 -9 -22Q0 -25 8 -22L13 -30Q16 -33 19 -30L24 -25L20 -22L17 -21Q16 -14 11 -11V0H8V-9H-11V0Z" fill="#5a4029" />
+      <path d="M15 -31Q11 -40 4 -36" fill="none" stroke="#5a4029" strokeWidth="2.2" strokeLinecap="round" />
+    </g>
+  );
+}
+
+/** A brahminy kite, chestnut with a white head, soaring over the lake. */
+export function Kite({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`} stroke={OUTLINE} strokeWidth="1.5" strokeLinejoin="round">
+      <path d="M0 -2Q-18 -12 -40 -9L-56 -3L-44 -1L-50 4L-36 2Q-18 6 0 5Q18 6 36 2L50 4L44 -1L56 -3L40 -9Q18 -12 0 -2Z" fill="#8a3b1f" />
+      <path d="M-4 4L-8 17H8L4 4Z" fill="#8a3b1f" />
+      <circle cy="-4" r="4.5" fill="#fbf7ec" />
     </g>
   );
 }

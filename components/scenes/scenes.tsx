@@ -1,6 +1,7 @@
 import type { ComponentType } from "react";
 
 import {
+  Banana,
   Bank,
   FrameFronds,
   Forest,
@@ -17,6 +18,7 @@ import {
   Stone,
   TeaHill,
   WATERLINE,
+  noise,
   type ShoreTint,
   type Tint,
 } from "./kit";
@@ -25,13 +27,21 @@ import {
   Bunting,
   Canoe,
   Church,
+  FishingNet,
+  FloatingLamps,
   Footbridge,
   House,
   Houseboat,
   Jetty,
   Lamp,
+  LampTower,
+  Lighthouse,
+  NetSilhouette,
+  SailBoat,
+  Shrine,
   SnakeBoat,
   Stall,
+  TulsiPlanter,
   Veranda,
   Waterfall,
 } from "./kit-craft";
@@ -49,7 +59,9 @@ import {
   Hornbill,
   Karimeen,
   Kingfisher,
+  Kite,
   Smoke,
+  Tahr,
   WashingLine,
 } from "./kit-life";
 
@@ -175,14 +187,20 @@ function ShoreScene() {
         <>
           <Bank x={0} width={700} height={38} fill={tint.bank} lip={tint.lip} seed={3} />
           <Bank x={1160} width={440} height={64} fill={tint.bank} lip={tint.lip} seed={2} />
+          {/* A small temple under the palms, its lamp tower still lit from the night. */}
+          <LampTower x={1256} base={top(64)} scale={1.1} />
+          <Shrine x={1357} base={top(64)} scale={0.9} tint={tint} />
           <Palm x={1300} base={top(64)} height={250} lean={-34} tint={tint} sway="sway" />
           <Palm x={1420} base={top(64)} height={300} tint={tint} sway="sway" />
           <Palm x={1530} base={top(64)} height={220} lean={-34} tint={tint} />
           <Palm x={190} base={top(38)} height={160} tint={tint} />
           <Jetty x={1204} width={280} />
-          <Kingfisher x={1490} base={592} scale={1.2} />
+          {/* Left alone long enough, the kingfisher dives for a fish and comes back. */}
+          <g className="dive ambient">
+            <Kingfisher x={1490} base={592} scale={1.2} />
+          </g>
+          <ellipse className="dive-ring ambient" cx={1432} cy={base + 8} rx="30" ry="5" fill="none" stroke="#fbf7ec" strokeWidth="2" opacity="0" />
           <path className="cast-rope" d="M1206 598Q1176 632 1150 612" fill="none" stroke="#3f3226" strokeWidth="3" strokeLinecap="round" />
-          <Egret x={930} base={base + 2} height={84} />
           <Canoe x={730} base={base - 2} width={120} />
           <Figure x={786} base={base - 8} scale={0.62} pose="reach" cloth="#e4dccb" />
         </>
@@ -223,12 +241,14 @@ function BoatmanScene() {
           <GroveLine x={880} width={720} base={top(30)} height={110} fill={tint.far} seed={5} />
           <Bank x={960} width={640} height={32} fill={tint.bank} lip={tint.lip} seed={7} />
           <Bank x={0} width={930} height={74} fill={tint.bank} lip={tint.lip} seed={4} />
+          <Banana x={96} base={top(74) + 6} scale={1.05} tint={tint} flip="flip" />
           <Palm x={160} base={top(74)} height={300} lean={14} tint={tint} sway="sway" />
           <Veranda x={150} base={top(74)} tint={tint} />
           <Palm x={590} base={top(74)} height={300} lean={-24} tint={tint} sway="sway" />
+          <TulsiPlanter x={556} base={top(74) + 2} tint={tint} />
           <WashingLine x={620} y={top(74) - 62} width={170} colors={["#b4492b", "#f3ede0", "#c8a24a", "#f3ede0"]} />
-          <Palm x={840} base={top(74)} height={240} tint={tint} />
-          <BirdFlock birds={[[720, 200], [770, 170], [680, 150]]} color="#6a4a3c" />
+          <BirdFlock birds={[[640, 210], [690, 180], [600, 160]]} color="#6a4a3c" />
+          <Egret x={872} base={base + 2} height={76} />
         </>
       }
       fore={
@@ -251,6 +271,16 @@ const sourceFlowers: [number, string][] = [
   [1478, "#fbf7ec"], [1500, "#e8b830"],
 ];
 
+/* Neelakurinji scattered down the slope beside the falls, thickest under the
+   crest. Each bloom is a zero-length stroke with a round cap. */
+const KURINJI = ["", ""];
+for (let index = 0; index < 84; index += 1) {
+  const x = Math.round(852 + noise(index, 21) * 246);
+  const crest = 462 - (x - 852) * 0.61;
+  const y = Math.round(crest + noise(index, 22) ** 1.4 * Math.min(96, 470 - crest));
+  KURINJI[index % 3 ? 0 : 1] += `M${x} ${y}h0`;
+}
+
 function SourceScene() {
   return (
     <SceneLayers
@@ -269,6 +299,12 @@ function SourceScene() {
           <Ridge points={[[0, 0], [260, 300], [460, 440], [660, 300], [860, 140], [1020, 0]]} fill="#d3ad95" />
           <TeaHill x={60} width={800} height={230} fill="#9aa872" row="#6f8650" />
           <Ridge points={[[560, 20], [760, 140], [940, 230], [1080, 330], [1200, 400], [1330, 340], [1470, 230], [1600, 0]]} fill="#8fa070" />
+          {/* Neelakurinji in bloom on the slope, as happens once in twelve years. */}
+          <g fill="none" strokeLinecap="round">
+            <path d={KURINJI[0]} stroke="#8f84c9" strokeWidth="7" />
+            <path d={KURINJI[1]} stroke="#cdc6ec" strokeWidth="5" />
+          </g>
+          <Tahr x={1196} base={249} scale={1.1} flip="flip" />
           <Forest x={760} width={760} base={500} size={30} fill="#7b9462" seed={2} />
           <Forest x={700} width={860} base={566} size={36} fill="#67864f" seed={4} />
           <path d="M1136 330Q1140 268 1206 268Q1272 268 1276 330L1300 612H1112Z" fill="#6d7f58" />
@@ -324,12 +360,14 @@ function CanalScene() {
           <House x={1180} base={top(112)} width={150} tint={tint} />
           <Palm x={1120} base={top(112)} height={320} lean={-20} tint={tint} />
           <Bank x={0} width={1010} height={100} fill={tint.bank} lip={tint.lip} seed={9} />
+          <Banana x={84} base={top(100) + 6} tint={tint} flip="flip" />
           <Palm x={150} base={top(100)} height={340} lean={20} tint={tint} sway="sway" />
           <House x={130} base={top(100)} width={170} tint={tint} />
           <Smoke x={200} y={top(100) - 170} />
           <Palm x={340} base={top(100)} height={300} lean={-22} tint={tint} sway="sway" />
           <House x={390} base={top(100)} width={140} tint={tint} />
           <WashingLine x={566} y={top(100) - 62} width={130} colors={["#f3ede0", "#1f7a74", "#f3ede0"]} />
+          <Banana x={712} base={top(100) + 2} scale={0.9} tint={tint} flip="flip" />
           <House x={730} base={top(100)} width={150} tint={tint} />
           <Palm x={900} base={top(100)} height={330} lean={-30} tint={tint} sway="sway" />
           <g fill="#a8967d" stroke="#14221f" strokeWidth="2">
@@ -366,18 +404,26 @@ function WaterScene() {
           <Hill x={0} width={900} height={34} fill={tint.far} />
           <Hill x={760} width={840} height={46} fill={tint.far} />
           <GroveLine x={0} width={1600} base={base} height={56} fill="#79b39b" seed={6} />
+          {/* More nets stand all along the far shore. */}
+          <NetSilhouette x={330} scale={1.1} fill="#5f9f88" />
+          <NetSilhouette x={560} scale={0.9} fill="#5f9f88" />
+          <NetSilhouette x={1210} scale={1} fill="#5f9f88" />
         </>
       }
       mid={
         <>
           <Bank x={0} width={560} height={30} fill={tint.bank} lip={tint.lip} seed={2} />
           <Palm x={200} base={top(30)} height={170} tint={tint} />
-          <SnakeBoat x={1010} base={628} length={300} />
+          <Palm x={330} base={top(30)} height={210} lean={-30} tint={tint} sway="sway" />
+          <FishingNet x={420} scale={1.15} flip="flip" />
+          <SnakeBoat x={1090} base={632} length={210} />
+          <FishingNet x={820} scale={1.5} />
           {/* An island church among the palms, as on the lake's shores. */}
           <Bank x={1300} width={300} height={44} fill={tint.bank} lip={tint.lip} seed={5} />
           <Palm x={1370} base={top(44)} height={220} lean={-26} tint={tint} sway="sway" />
-          <g stroke="#14221f" strokeWidth="2" strokeLinejoin="round">
-            <Church x={1470} base={top(44)} wall={tint.wall} shade={tint.roof} />
+          {/* The church is drawn half as large again, so its outline is thinned to stay 2 units wide. */}
+          <g stroke="#14221f" strokeWidth="1.33" strokeLinejoin="round">
+            <Church x={1466} base={top(44)} wall={tint.wall} shade={tint.roof} scale={1.5} />
           </g>
           <Palm x={1530} base={top(44)} height={230} lean={-44} tint={tint} sway="sway" />
           <BirdFlock birds={[[720, 200], [770, 150], [830, 214], [660, 142]]} color="#14221f" />
@@ -406,6 +452,11 @@ function LakeScene() {
         <>
           <Hill x={0} width={1600} height={44} fill={tint.far} />
           <GroveLine x={0} width={1600} base={base} height={64} fill="#79b39b" seed={9} />
+          {/* Islands out on the lake, a shade nearer than the far shore. */}
+          <Hill x={520} width={420} height={30} fill="#6aa88e" />
+          <GroveLine x={540} width={380} base={base - 8} height={84} fill="#5f9f88" seed={2} />
+          <Hill x={1180} width={300} height={22} fill="#6aa88e" />
+          <GroveLine x={1200} width={260} base={base - 6} height={70} fill="#5f9f88" seed={5} />
         </>
       }
       mid={
@@ -415,9 +466,12 @@ function LakeScene() {
           <Houseboat x={1090} base={base + 2} width={210} />
           <Houseboat x={50} base={base + 4} width={480} />
           <Figure x={500} base={base - 44} scale={0.9} cloth="#f3ede0" wrap="#b4492b" />
-          <Egret x={620} base={base + 2} height={70} />
+          <SailBoat x={826} base={base} width={96} sail="#f0d8a8" />
           <Cormorant x={1560} base={base + 2} height={46} />
           <BirdFlock birds={[[640, 180], [700, 140], [760, 192]]} color="#14221f" />
+          <g className="arrive-lift">
+            <Kite x={340} y={290} />
+          </g>
         </>
       }
       fore={
@@ -432,6 +486,10 @@ function LakeScene() {
           <Basket x={224} base={136} size={40} />
           <Basket x={380} base={136} size={46} />
           <Ducks x={640} y={200} count={7} />
+          <Canoe x={1130} base={170} width={190} />
+          <Figure x={1230} base={162} scale={0.8} pose="reach" cloth="#f3ede0" wrap="#1f7a74" />
+          <Hyacinth x={1450} y={130} leaf={tint.leaf} flower="#a98bc9" />
+          <Lilies pads={[[880, 120, 20], [924, 138, 15], [956, 112, 17]]} leaf={tint.bank} flower="#ee9fae" />
         </>
       }
     />
@@ -460,9 +518,12 @@ function ChannelsScene() {
           <Bank x={990} width={330} height={92} fill={tint.bank} seed={7} />
           <Palm x={1090} base={top(92)} height={290} lean={20} tint={tint} sway="sway" />
           <Climber x={1093} y={366} scale={0.9} />
+          <Banana x={1152} base={top(92) + 2} scale={0.95} tint={tint} />
           <Palm x={1210} base={top(92)} height={250} lean={-26} tint={tint} />
           <Angler x={1445} base={480} water={base} scale={0.9} cloth="#f0d8a8" wrap="#a03f24" />
-          <Hornbill x={800} y={170} scale={1.4} />
+          <g className="arrive-lift">
+            <Hornbill x={800} y={170} scale={1.4} />
+          </g>
         </>
       }
       fore={
@@ -537,6 +598,7 @@ function HarborScene() {
           <Hill x={0} width={800} height={70} fill={tint.far} />
           <Hill x={700} width={900} height={100} fill={tint.far} />
           <GroveLine x={0} width={1600} base={base} height={90} fill="#1a4a46" seed={7} />
+          <Lighthouse x={1236} base={base - 60} scale={2.3} wall="#3d7d74" band="#1a4a46" />
         </>
       }
       mid={
@@ -570,6 +632,7 @@ function HarborScene() {
             ))}
           </g>
           <Ripples color="#f3d98b" lines={[[300, 120, 110], [880, 190, 120]]} />
+          <FloatingLamps lamps={[[690, 150], [776, 196], [1090, 168], [1196, 214], [1340, 150], [1452, 206], [1530, 120]]} />
         </>
       }
     />

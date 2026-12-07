@@ -48,6 +48,8 @@ export function Bank({
   });
   const line = edge.map(([px, py]) => `L${px} ${py}`).join("");
   const lipHeight = Math.min(height * 0.26, 16);
+  /* Sunlight catches the top of the bank: the same edge, a few units down. */
+  const crest = edge.map(([px, py], index) => `${index ? "L" : "M"}${px} ${py + 4}`).join("");
   return (
     <>
       <path
@@ -55,6 +57,9 @@ export function Bank({
         fill={fill}
         strokeLinejoin="round"
       />
+      {height > 24 && (
+        <path d={crest} fill="none" stroke={lighten(fill)} strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
+      )}
       {lip && (
         <path
           d={`M${x + shoulder * 0.3} ${WATERLINE}Q${x + shoulder} ${WATERLINE - lipHeight} ${x + shoulder * 2} ${WATERLINE - lipHeight}L${x + width - shoulder * 2} ${WATERLINE - lipHeight}Q${x + width - shoulder} ${WATERLINE - lipHeight} ${x + width - shoulder * 0.3} ${WATERLINE}Z`}
@@ -217,9 +222,19 @@ function quad(a: number, c: number, b: number, t: number) {
 }
 
 /** A hex color made darker, as solid paint, so detail costs no blending. */
-function darken(hex: string, amount = 0.25) {
+export function darken(hex: string, amount = 0.25) {
   const value = parseInt(hex.slice(1), 16);
   const channel = (shift: number) => Math.round(((value >> shift) & 255) * (1 - amount));
+  return `rgb(${channel(16)} ${channel(8)} ${channel(0)})`;
+}
+
+/** A hex color made lighter, as solid paint, for the side the sun is on. */
+export function lighten(hex: string, amount = 0.16) {
+  const value = parseInt(hex.slice(1), 16);
+  const channel = (shift: number) => {
+    const part = (value >> shift) & 255;
+    return Math.round(part + (255 - part) * amount);
+  };
   return `rgb(${channel(16)} ${channel(8)} ${channel(0)})`;
 }
 
@@ -320,6 +335,25 @@ export function Palm({
   );
 }
 
+/**
+ * A banana plant, as grows beside every backwater house: broad paddle leaves
+ * on a short stem, and a bunch hanging under them. The shapes never change,
+ * so each plant after the first costs almost nothing to send.
+ */
+export function Banana({ x, base, scale = 1, tint, flip }: { x: number; base: number; scale?: number; tint: Tint; flip?: "flip" }) {
+  const front = lighten(tint.bank, 0.14);
+  return (
+    <g transform={`translate(${x} ${base}) scale(${flip ? -scale : scale} ${scale})`}>
+      <path d="M3 -48Q40 -72 68 -42Q38 -46 4 -42ZM-3 -48Q-36 -68 -60 -34Q-34 -42 -4 -42Z" fill={tint.shade} />
+      <path d="M-5 0L-3 -52H3L5 0Z" fill={tint.bank} />
+      <path d="M5 -46q11 3 11 14" fill="none" stroke={tint.lip} strokeWidth="2.5" />
+      <path d="M10 -32q6 -3 12 0v6q-6 4 -12 0ZM11 -24q5 -2 10 0v6q-5 3 -10 0Z" fill="#c9b44a" />
+      <path d="M0 -50Q-20 -90 -10 -130Q10 -98 4 -52ZM2 -52Q20 -106 60 -110Q52 -76 6 -48ZM-2 -52Q-24 -102 -64 -98Q-50 -68 -6 -48Z" fill={front} />
+      <path d="M0 -52Q-12 -92 -10 -128M3 -52Q26 -94 58 -108M-3 -52Q-28 -90 -62 -97" fill="none" stroke={tint.shade} strokeWidth="1.5" />
+    </g>
+  );
+}
+
 /** A distant line of palms and scrub, drawn as one path. */
 export function GroveLine({
   x,
@@ -362,13 +396,32 @@ export function GroveLine({
   );
 }
 
-/** Flat bands of mist that drift very slowly. */
+/* Each wisp of mist: where it starts and how long it is, as shares of the
+   band's width, then its offset from the band's line, thickness, and opacity. */
+const WISPS: [number, number, number, number, number][] = [
+  [0, 0.46, 0, 9, 0.3],
+  [0.38, 0.62, 6, 7, 0.22],
+  [0.2, 0.36, -16, 6, 0.24],
+  [0.58, 0.3, -24, 5, 0.18],
+  [0.06, 0.4, 22, 6, 0.2],
+  [0.5, 0.42, 30, 5, 0.16],
+];
+
+/** Thin wisps of mist, long and faint, that drift very slowly. */
 export function Mist({ x = 220, y, width = 1200, color }: { x?: number; y: number; width?: number; color: string }) {
   return (
     <g className="mist ambient" fill={color}>
-      <rect x={x} y={y} width={width} height="14" rx="7" opacity="0.5" />
-      <rect x={x + width * 0.22} y={y - 22} width={width * 0.52} height="10" rx="5" opacity="0.38" />
-      <rect x={x + width * 0.08} y={y + 24} width={width * 0.6} height="9" rx="4.5" opacity="0.32" />
+      {WISPS.map(([start, length, offset, thick, opacity]) => (
+        <rect
+          key={offset}
+          x={round(x + width * start)}
+          y={y + offset}
+          width={round(width * length)}
+          height={thick}
+          rx={thick / 2}
+          opacity={opacity}
+        />
+      ))}
     </g>
   );
 }
@@ -429,9 +482,27 @@ export function Ripples({ color, lines }: { color: string; lines: [number, numbe
   );
 }
 
+/** A river stone standing out of the water: a rounded back, a lit top, and the ring where the water meets it. */
 export function Stone({ x, y, width, fill }: { x: number; y: number; width: number; fill: string }) {
+  const rise = round(width * 0.62);
   return (
-    <ellipse cx={x} cy={y} rx={width} ry={width * 0.42} fill={fill} stroke={OUTLINE} strokeWidth="2" />
+    <g>
+      <ellipse cx={x} cy={y} rx={round(width * 1.25)} ry={round(width * 0.16)} fill="none" stroke="#fbf7ec" strokeWidth="2" opacity="0.5" />
+      <path
+        d={`M${x - width} ${y}Q${round(x - width * 0.96)} ${y - rise} ${round(x - width * 0.3)} ${round(y - rise * 1.12)}Q${round(x + width * 0.62)} ${round(y - rise * 1.22)} ${x + width} ${y}Z`}
+        fill={fill}
+        stroke={OUTLINE}
+        strokeWidth="2"
+        strokeLinejoin="round"
+      />
+      <path
+        d={`M${round(x - width * 0.6)} ${round(y - rise * 0.78)}Q${round(x - width * 0.2)} ${round(y - rise * 1.02)} ${round(x + width * 0.3)} ${round(y - rise * 0.9)}`}
+        fill="none"
+        stroke={lighten(fill, 0.4)}
+        strokeWidth={Math.max(3, round(width * 0.09))}
+        strokeLinecap="round"
+      />
+    </g>
   );
 }
 

@@ -5,7 +5,7 @@ import { useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { buttonStyles } from "@/components/ui/button-styles";
 
 type NetCatchProps = {
-  labels: { cast: string; hint: string; empty: string; label: string };
+  labels: { cast: string; empty: string; label: string };
   results: { value: string; label: string; story: string }[];
   /** The card's headline number, shown until the net comes up. */
   children: ReactNode;
@@ -82,11 +82,10 @@ export function NetCatch({ labels, results, children }: NetCatchProps) {
           children
         )}
       </div>
-      <div className="invisible flex flex-wrap items-center gap-4 hydrated:visible">
+      <div className="invisible hydrated:visible">
         <button type="button" onClick={toggle} className={buttonStyles.outline}>
           {beats ? labels.empty : labels.cast}
         </button>
-        {!beats && <p className="text-label text-muted-foreground">{labels.hint}</p>}
       </div>
     </div>
   );

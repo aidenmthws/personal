@@ -45,12 +45,12 @@ const TRIP_MS = 500;
 const SHORE_MS = 1000;
 /** Controls in a card. Using one means the visitor wants the ride to wait. */
 const CARD_CONTROL = '[data-card] :is(a, button, summary, [role="toolbar"])';
+/** How far a finger must travel to count as a swipe. */
+const SWIPE_PX = 40;
 /** How long the route bar waits without input before it fades. */
 const BAR_IDLE_MS = 3000;
 /** The visitor's own input, which wakes the route bar. */
 const WAKE_EVENTS = ["pointermove", "pointerdown", "wheel", "keydown", "touchstart", "focusin"] as const;
-/** How far a finger must travel to count as a swipe. */
-const SWIPE_PX = 40;
 
 const pinnedKeySteps: Record<string, number> = {
   ArrowDown: 1,
@@ -73,23 +73,28 @@ export function RideController() {
     /* Next keeps the page you left in the DOM, hidden, and Dry Land has landings
        too, so only look inside the Ride. */
     const ride = document.getElementById("ride");
-    if (!ride) return;
+    const page = ride?.closest("main");
+    if (!ride || !page) return;
     const sections = [...ride.querySelectorAll<HTMLElement>("[data-landing]")];
     const order = sections.map((section) => section.id as LandingId);
-    const dots = [...document.querySelectorAll<HTMLElement>("[data-route-dot]")];
-    const skies = [...document.querySelectorAll<HTMLElement>("[data-sky-layer]")];
-    const boat = document.querySelector<HTMLElement>("[data-boat]");
-    const routeBoat = document.querySelector<HTMLElement>("[data-route-boat]");
-    const tourToggle = document.querySelector<HTMLElement>("[data-tour-toggle]");
-    const routeBar = document.querySelector<HTMLElement>("[data-route-bar]");
-    const tourStatus = document.querySelector<HTMLElement>("[data-tour-status]");
-    const tourProgress = document.querySelector<HTMLElement>("[data-tour-progress]");
+    const dots = [...page.querySelectorAll<HTMLElement>("[data-route-dot]")];
+    const skies = [...page.querySelectorAll<HTMLElement>("[data-sky-layer]")];
+    const boat = page.querySelector<HTMLElement>("[data-boat]");
+    const routeBoat = page.querySelector<HTMLElement>("[data-route-boat]");
+    const tourToggle = page.querySelector<HTMLElement>("[data-tour-toggle]");
+    const routeBar = page.querySelector<HTMLElement>("[data-route-bar]");
+    const hereNames = [...page.querySelectorAll<HTMLElement>("[data-here-name]")];
+    const hereCounts = [...page.querySelectorAll<HTMLElement>("[data-here-count]")];
+    const hereProgress = page.querySelector<HTMLElement>("[data-here-progress]");
+    const stops = page.querySelector<HTMLDetailsElement>("[data-stops]");
+    const tourStatus = page.querySelector<HTMLElement>("[data-tour-status]");
+    const tourProgress = page.querySelector<HTMLElement>("[data-tour-progress]");
     const pole = boat?.querySelector<SVGElement>("[data-pole]");
     const wake = boat?.querySelector<SVGElement>("[data-wake]");
-    const clouds = [...document.querySelectorAll<HTMLElement>("[data-clouds]")];
-    const sun = document.querySelector<HTMLElement>("[data-sun]");
-    const sunPale = document.querySelector<SVGElement>("[data-sun-pale]");
-    const glitter = document.querySelector<HTMLElement>("[data-glitter]");
+    const clouds = [...page.querySelectorAll<HTMLElement>("[data-clouds]")];
+    const sun = page.querySelector<HTMLElement>("[data-sun]");
+    const sunPale = page.querySelector<SVGElement>("[data-sun-pale]");
+    const glitter = page.querySelector<HTMLElement>("[data-glitter]");
     const scenes = sections.map((section) => {
       const scene = section.querySelector<HTMLElement>("[data-scene]");
       return {
@@ -105,6 +110,7 @@ export function RideController() {
 
     const stage = window.matchMedia(RIDE_QUERY);
     let tops: number[] = [];
+    let rem = 16;
     let frame = 0;
     let current = -1;
     let arrived = -1;
@@ -156,7 +162,9 @@ export function RideController() {
     /* A landing is reached once its top meets the sticky header, if there is one. */
     function measure() {
       const scroll = window.scrollY;
-      const inset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+      const style = getComputedStyle(root);
+      const inset = parseFloat(style.scrollPaddingTop) || 0;
+      rem = parseFloat(style.fontSize) || 16;
       tops = sections.map(
         (section) => Math.floor(section.getBoundingClientRect().top + scroll - inset),
       );
@@ -171,7 +179,14 @@ export function RideController() {
         if (position === index) dot.setAttribute("aria-current", "location");
         else dot.removeAttribute("aria-current");
       });
-      if (!first) window.history.replaceState(null, "", `#${order[index]}`);
+      const label = dots[index]?.dataset.label ?? "";
+      for (const name of hereNames) name.textContent = label;
+      for (const count of hereCounts) count.textContent = String(index + 1);
+      if (!first) {
+        window.history.replaceState(null, "", `#${order[index]}`);
+        /* Said aloud for anyone who cannot see the map move. */
+        if (tourStatus) tourStatus.textContent = label;
+      }
       labelTourToggle();
     }
 
@@ -237,7 +252,7 @@ export function RideController() {
       if (boat) {
         const { x, y, angle } = boatPose(world);
         const motion = boatMotion(velocity);
-        const center = boatX(world, order, window.innerWidth);
+        const center = boatX(world, order, window.innerWidth, rem);
         boat.style.transform = `translate3d(${center + x}px,${y}px,0) rotate(${angle + motion.lean}deg)`;
         if (pole) pole.style.transform = `rotate(${poleAngle(world)}deg)`;
         if (wake) {
@@ -271,6 +286,10 @@ export function RideController() {
       const goal = target();
       if (!stage.matches) {
         setCurrent(Math.round(goal));
+        if (hereProgress) {
+          const along = rawPosition(window.scrollY, tops) / (sections.length - 1);
+          hereProgress.style.transform = `scaleX(${along})`;
+        }
         return;
       }
 
@@ -352,7 +371,6 @@ export function RideController() {
       tourStop += 1;
       held = false;
       goTo(tourStop);
-      if (tourStatus) tourStatus.textContent = dots[tourStop]?.textContent ?? "";
       if (tourStop === sections.length - 1) {
         riding = false;
         labelTourToggle();
@@ -524,8 +542,21 @@ export function RideController() {
       if (Math.abs(travel) >= SWIPE_PX && !leavesRide(step)) move(step);
     }
 
+    /* The stops list closes once a stop is picked, on Escape, and on a click
+       anywhere else. */
+    function onPageClick(event: MouseEvent) {
+      if (!stops?.open) return;
+      const target = event.target as Element;
+      if (target.closest("[data-stops] a") || !target.closest("[data-stops]")) stops.open = false;
+    }
+
     function onKeyDown(event: KeyboardEvent) {
       if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key === "Escape" && stops?.open) {
+        stops.open = false;
+        stops.querySelector("summary")?.focus();
+        return;
+      }
       if (event.key === "Tab") stopRide();
       /* A skill group's arrow keys move between its jars. */
       if ((event.target as Element).closest?.('[role="toolbar"]')) return;
@@ -568,6 +599,7 @@ export function RideController() {
 
     ride.addEventListener("click", onClick);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
+    document.addEventListener("click", onPageClick);
     for (const type of WAKE_EVENTS) window.addEventListener(type, wakeBar, { passive: true });
     wakeBar();
     tourToggle?.addEventListener("click", onTourToggle);
@@ -589,6 +621,7 @@ export function RideController() {
       resizes.disconnect();
       ride.removeEventListener("click", onClick);
       window.removeEventListener("pointermove", onPointerMove);
+      document.removeEventListener("click", onPageClick);
       for (const type of WAKE_EVENTS) window.removeEventListener(type, wakeBar);
       window.clearTimeout(idleTimer);
       if (routeBar) delete routeBar.dataset.idle;

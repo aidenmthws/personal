@@ -15,6 +15,10 @@
   --backwater-teal-text: #1a6e68;
   /* Mist tinted with Husk, for quiet fills. */
   --mist-shade: #e8dfcc;
+  /* A step darker again, for hairlines inside a card. Never gold. */
+  --mist-rule: #d8ccb2;
+  /* Laterite a step darker, for a pressed or pointed-at call to action. */
+  --laterite-deep: #983a20;
 
   --background: var(--mist);
   --foreground: var(--ink);
@@ -24,6 +28,8 @@
   --muted-foreground: var(--husk-brown);
   --accent: var(--laterite-red);
   --accent-foreground: var(--mist);
+  --accent-strong: var(--laterite-deep);
+  --rule: var(--mist-rule);
   --secondary: var(--deep-canal);
   --secondary-foreground: var(--mist);
   --link: var(--backwater-teal-text);
@@ -51,20 +57,21 @@
   --radius-sm: 4px;
 
   /* Type scale */
+  /* Six steps, each about 1.3 times the last, plus the name. */
   --text-label: 0.875rem;
-  --text-label--line-height: 1.5;
+  --text-label--line-height: 1.45;
   --text-body: 1.0625rem;
   --text-body--line-height: 1.6;
-  --text-lead: 1.375rem;
+  --text-lead: 1.3125rem;
   --text-lead--line-height: 1.4;
-  --text-heading: 1.5rem;
-  --text-heading--line-height: 1.25;
+  --text-heading: 1.625rem;
+  --text-heading--line-height: 1.2;
   --text-title: 2rem;
-  --text-title--line-height: 1.2;
-  --text-metric: clamp(3rem, 2.5rem + 2vw, 4.25rem);
+  --text-title--line-height: 1.15;
+  --text-metric: 2.125rem;
   --text-metric--line-height: 1;
-  --text-display: clamp(2.75rem, 2rem + 4vw, 4.5rem);
-  --text-display--line-height: 1.05;
+  --text-display: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+  --text-display--line-height: 1.02;
 }
 
 @theme inline {
@@ -76,6 +83,8 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
+  --color-accent-strong: var(--accent-strong);
+  --color-rule: var(--rule);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-link: var(--link);
@@ -126,9 +135,13 @@
 }
 
 /* The stacked Ride and Dry Land keep a sticky header, so anchors and focus
-   stop below it. */
+   stop below it. The stacked Ride's stops bar sits under the header too. */
 html:not([data-ride]) {
   scroll-padding-top: 4.75rem;
+}
+
+html:not([data-ride]):has(#ride) {
+  scroll-padding-top: 7.5rem;
 }
 
 /* One day on the water. Each stop paints the sky and the water, so the banks
@@ -372,6 +385,46 @@ html:not([data-ride]) {
   }
 }
 
+/* The kingfisher sits out most of a long loop, then drops to the water, is
+   under for a moment, and flies back to its post. */
+@keyframes dive {
+  0%,
+  84%,
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  88% {
+    opacity: 1;
+    transform: translate3d(-58px, 44px, 0);
+  }
+  89%,
+  92% {
+    opacity: 0;
+    transform: translate3d(-58px, 44px, 0);
+  }
+  93% {
+    opacity: 1;
+    transform: translate3d(-58px, 40px, 0);
+  }
+}
+
+@keyframes dive-ring {
+  0%,
+  88% {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  90% {
+    opacity: 0.8;
+  }
+  97%,
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}
+
 /* A float that sits still, then dips twice when something nibbles. */
 @keyframes nibble {
   0%,
@@ -452,6 +505,21 @@ html:not([data-ride]) {
 
   [data-ride] .bobber {
     animation: nibble 6s ease-in-out infinite;
+  }
+
+  /* Lamp flames and their light on the water. */
+  [data-ride] .flicker {
+    animation: glitter 4s ease-in-out infinite;
+  }
+
+  [data-ride] .dive {
+    animation: dive 28s ease-in-out infinite;
+  }
+
+  [data-ride] .dive-ring {
+    animation: dive-ring 28s ease-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
   }
 
   [data-ride] .splash {
@@ -844,8 +912,19 @@ button:focus-visible > .bar-tip {
   opacity: 0.6;
 }
 
+/* The stops list closes its marker when open. */
+[data-stops][open] .stops-chevron {
+  transform: rotate(180deg);
+}
+
 @utility border-keyline {
   border-width: 1.5px;
+}
+
+/* A card on the river sits a little proud of the art, like a printed card laid
+   on a page: one flat, hard-edged offset, never a blur. */
+@utility card-lift {
+  box-shadow: 6px 6px 0 rgb(20 34 31 / 0.16);
 }
 
 /* The woven stripe on a kasavu card header. */
@@ -903,6 +982,13 @@ button:focus-visible > .bar-tip {
   top: 4.75rem;
   height: calc(var(--art-w) * 0.39375);
   overflow: visible;
+}
+
+/* On a phone the scene is a short band, and fronds across it only hide the art. */
+@media (max-width: 767px) {
+  [data-layer="frame"] {
+    display: none;
+  }
 }
 
 /* Reeds and posts run past the bottom of the box, so they reach the screen edge. */

@@ -29,7 +29,7 @@ Principles:
 2. Native scroll only. The visitor scrolls normally and the boat and scenery respond. No hijacked scrolling.
 3. Every word is real text in the page. Scenes are decoration, and the same content powers a plain "Dry Land" version.
 4. Kerala is the setting, told with specifics (nets, jetties, spice stalls, lamplight), not a costume. No stock palms and no sacred imagery.
-5. One idea per landing: one scene, one interaction (add-on), one number.
+5. One idea per landing: one scene, one interaction (add-on), and at most three results.
 
 The design and engineering rules are in `CLAUDE.md`.
 
@@ -155,7 +155,7 @@ Kasavu card: Mist fill, 1.5 px gold border with a thin inner rule, and a woven-s
 - Cards are headed by the organization or a plain title (About, Projects, Skills, Contact). Landing names appear only on the route map. Cards alternate sides so each scene composes around its own art, and the Skills card is wider so it fits short windows.
 - Phones: the stacked page, with each scene in its own band above its card.
 - Boat: an SVG sprite with a boatman, positioned along a gently winding path, rotated to the path tangent, and docked clear of each card. It bobs about 3 px on a 4 second loop, leans and trails a wake with speed, and the pole strokes once per landing.
-- Route map: a winding river with one glyph per landing and a small boat that follows the ride, fixed at bottom center on the full Ride. On the stacked page it is a strip in normal flow, with 44 by 44 px targets, so it never covers content. The current landing is highlighted and named. Stops are real links, so it doubles as navigation.
+- Route map: a winding river with one dot per landing and a small boat that follows the ride, fixed at bottom center on the full Ride. It always shows the current stop's name and its place in the nine, and never fades. On the stacked page it is a slim sticky bar under the header with the same readout, a progress line, and a list of every stop. Stops are real links, so both double as navigation. Each card but the last also links to the next stop.
 - Sky: six static layers, one per stop, crossfaded with opacity only. Each paints the sky, the water, and its own clouds. A sun crosses the route, rising after the Shore and setting by the Harbor, with a moon and stars at the Harbor.
 - Arrivals: each landing plays one small event as the boat docks, such as birds lifting or the Harbor lamps coming on in turn. Cast off drops the mooring and lifts the mist before the first trip. Without the Ride's script everything simply stays lit.
 - Guided ride: Cast off, or the button by the route map, sails the route by itself and stays at each card for its reading time, measured from the card's word count. Pause holds the stop and resumes it. Any scroll, swipe, key, route map click, or Tab hands control back to the visitor, and Cast off then continues from that landing. Using a control in a card pauses the ride, and pointing at one holds it. The ride stops at the Harbor and offers to ride again. On the stacked page, Cast off is a plain link.
@@ -188,7 +188,7 @@ type Landing = {
 
 The built type also has `dryTitle`, `location`, `coursework`, `projects`, and `skillGroups`.
 
-Copy rules: first person, plain verbs, one number per card, no more than 45 words on a landing card. Full bullets live on Dry Land. Metrics are taken verbatim from the resume.
+Copy rules: first person, plain verbs, up to three results per card, no more than 45 words in a card summary (the About note may run to 120). Full bullets live on Dry Land and follow the resume's own sentences. Metrics are taken verbatim from the resume.
 
 ## 7. Architecture
 
@@ -259,7 +259,7 @@ Add-ons after the MVP, in priority order (each can ship on its own):
 5. Easter eggs (kingfisher dive, snake-boat race) and Malayalam words (reviewed by a speaker first).
 6. A custom domain.
 
-Shipped after the MVP: the fishing-net catch, Spice market skill lighting, unique art per landing, and the guided ride. Sound, WebGL water, and Sort the cargo were dropped: sound adds little for a recruiter, WebGL breaks the flat style and risks the Lighthouse target, and the demo did not make its link to the Freddie Mac work clear.
+Shipped after the MVP: the fishing-net catch, Spice market skill lighting, unique art per landing, and the guided ride. The revamp (see `docs/revamp-audit.md`) added a stops bar for phones in place of add-on 1, the lamp from add-on 3 without its "currently" line or photo, and the kingfisher dive from add-on 5. Sound, WebGL water, and Sort the cargo were dropped: sound adds little for a recruiter, WebGL breaks the flat style and risks the Lighthouse target, and the demo did not make its link to the Freddie Mac work clear.
 
 ## 10. Risks
 
